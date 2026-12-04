@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Teknoloji ürünlerinin özelliklerini yan yana karşılaştıran basit, ücretsiz demo.">
+  <title>TeknoKarşılaştır | Kata Bilişim</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121c2d;--line:#26364d;--text:#edf4ff;--muted:#9eb0c8;--accent:#39d5c5;--good:#a9f3d8}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#16314a 0,transparent 34%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+    main{width:min(960px,92vw);margin:48px auto}.brand{color:var(--accent);font-size:.8rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.1;margin:.6rem 0}p{color:var(--muted)}.intro{max-width:680px;margin-bottom:28px}.badge{display:inline-block;border:1px solid #42637d;border-radius:999px;padding:5px 10px;color:#c6e9f5;font-size:.75rem;font-weight:700;letter-spacing:.08em}
+    .pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card,.table-wrap{background:rgba(18,28,45,.94);border:1px solid var(--line);border-radius:18px;padding:20px}.card h2{font-size:1rem;margin:0 0 12px}.card label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:8px}select{width:100%;border:1px solid #405570;border-radius:10px;background:#0c1727;color:var(--text);font:inherit;padding:12px}.table-wrap{margin-top:18px;padding:0;overflow:hidden}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--line)}thead th{background:#17263a;color:var(--text)}thead th:first-child{color:var(--muted)}tbody th{color:var(--muted);font-weight:600;width:28%}tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}.different td{color:var(--good);font-weight:700}.foot{font-size:.85rem;margin-top:16px}.footer{margin-top:36px;color:#7187a3;font-size:.8rem}
+    @media(max-width:620px){main{margin:28px auto}.pickers{grid-template-columns:1fr}.card{padding:16px}th,td{padding:11px 9px;font-size:.88rem}tbody th{width:31%}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">Kata Bilişim · Mini Proje</div>
+    <h1>Teknoloji ürünlerini<br>yan yana karşılaştır.</h1>
+    <p class="intro">İki ürünü seç, temel özellikleri tek tabloda gör. Bu sayfa internetten fiyat çekmez; aşağıdaki örnek ürün bilgileri yalnızca demodur.</p>
+    <span class="badge">ÖRNEK VERİLER</span>
+    <section class="pickers" aria-label="Karşılaştırılacak ürünler">
+      <div class="card"><h2>1. ürün</h2><label for="product-a">Karşılaştırılacak ürünü seç</label><select id="product-a"></select></div>
+      <div class="card"><h2>2. ürün</h2><label for="product-b">Karşılaştırılacak ürünü seç</label><select id="product-b"></select></div>
+    </section>
+    <div class="table-wrap"><table aria-label="Ürün özellikleri karşılaştırması"><thead id="table-head"></thead><tbody id="table-body"></tbody></table></div>
+    <p class="foot">Yeşil renkle gösterilen satırlarda iki ürünün değeri farklıdır.</p>
+    <footer class="footer">Açık kaynak başlangıç projesi · Kata Bilişim</footer>
+  </main>
+  <script>
+    const products=[
+      {id:'nova',name:'Nova One (demo)',screen:'6,5 inç',refresh:'90 Hz',ram:'8 GB',storage:'128 GB',battery:'5.000 mAh',price:'12.999 TL'},
+      {id:'atlas',name:'Atlas Pro (demo)',screen:'6,7 inç',refresh:'120 Hz',ram:'12 GB',storage:'256 GB',battery:'5.200 mAh',price:'18.499 TL'},
+      {id:'mini',name:'Mini Air (demo)',screen:'6,1 inç',refresh:'60 Hz',ram:'6 GB',storage:'128 GB',battery:'4.300 mAh',price:'9.499 TL'}
+    ];
+    const fields=[['screen','Ekran'],['refresh','Yenileme hızı'],['ram','Bellek (RAM)'],['storage','Depolama'],['battery','Pil'],['price','Örnek fiyat']];
+    const selectA=document.querySelector('#product-a');
+    const selectB=document.querySelector('#product-b');
+    function addOptions(select){products.forEach(function(product){const option=document.createElement('option');option.value=product.id;option.textContent=product.name;select.appendChild(option);});}
+    function render(){
+      const a=products.find(function(product){return product.id===selectA.value;});
+      const b=products.find(function(product){return product.id===selectB.value;});
+      document.querySelector('#table-head').innerHTML='<tr><th>Özellik</th><th>'+a.name+'</th><th>'+b.name+'</th></tr>';
+      document.querySelector('#table-body').innerHTML=fields.map(function(field){const different=a[field[0]]!==b[field[0]];return '<tr class="'+(different?'different':'')+'"><th>'+field[1]+'</th><td>'+a[field[0]]+'</td><td>'+b[field[0]]+'</td></tr>';}).join('');
+    }
+    addOptions(selectA);addOptions(selectB);selectA.value='nova';selectB.value='atlas';selectA.addEventListener('change',render);selectB.addEventListener('change',render);render();
+  </script>
+</body>
+</html>
