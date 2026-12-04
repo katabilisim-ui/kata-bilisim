@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Claude ile pazaryeri müşteri sorularına ürün bilgisine dayalı yanıt taslakları hazırlayın.">
+  <title>Kata Yanıt Asistanı</title>
+  <style>
+    :root{color-scheme:light;--ink:#142238;--muted:#64758b;--line:#dce5ee;--surface:#fff;--bg:#f4f7fb;--accent:#087f78;--accent-dark:#08635e;--warn:#fff8e8;--warn-line:#edcf8b}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#eaf5f4 0,#f4f7fb 38%,#f4f7fb 100%);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}main{width:min(820px,92vw);margin:48px auto}.top{display:flex;justify-content:space-between;gap:20px;align-items:center}.brand{font-size:.78rem;font-weight:800;letter-spacing:.15em;color:var(--accent);text-transform:uppercase}nav a{color:var(--accent-dark);font-size:.9rem;text-decoration:none}h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:14px 0 8px}.lede{color:var(--muted);max-width:650px;margin:0 0 24px}.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 12px 35px #1d35570d}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{margin-bottom:16px}.field label{display:block;font-size:.9rem;font-weight:700;margin-bottom:7px}.hint{font-size:.78rem;color:var(--muted);margin:6px 0 0}input,textarea,select{width:100%;border:1px solid #c8d5e2;border-radius:11px;background:#fff;color:var(--ink);font:inherit;padding:12px}textarea{resize:vertical;min-height:92px}input:focus,textarea:focus,select:focus{outline:3px solid #087f7833;border-color:var(--accent)}.notice{background:var(--warn);border:1px solid var(--warn-line);border-radius:12px;padding:12px 14px;color:#624b1b;font-size:.84rem;margin:4px 0 18px}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}button{border:0;border-radius:11px;padding:12px 18px;background:var(--accent);color:#fff;font:inherit;font-weight:750;cursor:pointer}button:hover{background:var(--accent-dark)}button:disabled{opacity:.65;cursor:wait}.secondary{background:#e9f1f5;color:var(--ink)}.secondary:hover{background:#dce8ee}.status{min-height:24px;color:var(--muted);font-size:.9rem}.answer{margin-top:18px;border-top:1px solid var(--line);padding-top:18px}.answer h2{font-size:1rem;margin:0 0 8px}.answer-text{white-space:pre-wrap;background:#f5f9fa;border:1px solid var(--line);border-radius:12px;padding:16px;min-height:60px}.footer{color:var(--muted);font-size:.8rem;margin:20px 4px}
+    @media(max-width:620px){main{margin:28px auto}.top{align-items:flex-start}.panel{padding:17px}.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top"><div class="brand">Kata Bilişim · Satıcı araçları</div><nav><a href="/compare">Ürün karşılaştırıcı →</a></nav></div>
+    <h1>Pazaryeri Yanıt Asistanı</h1>
+    <p class="lede">Ürün bilgilerini ve müşterinin sorusunu girin. Claude, yalnızca verdiğiniz bilgilere dayalı bir yanıt taslağı hazırlasın.</p>
+    <section class="panel" aria-label="Yanıt taslağı oluşturma">
+      <form id="draft-form">
+        <div class="grid">
+          <div class="field"><label for="product">Ürün adı</label><input id="product" maxlength="200" placeholder="Örn. monitör modeli"></div>
+          <div class="field"><label for="tone">Yanıt biçimi</label><select id="tone"><option>Kısa ve nazik</option><option>Kurumsal ve açıklayıcı</option><option>Çok kısa</option></select></div>
+        </div>
+        <div class="field"><label for="details">Doğrulanmış ürün bilgileri</label><textarea id="details" maxlength="2000" placeholder="Örn. 27 inç, 144 Hz, HDMI 2.0"></textarea><p class="hint">Stok, garanti veya uyumluluk bilgisini yalnızca doğruladıysanız ekleyin.</p></div>
+        <div class="field"><label for="question">Müşteri sorusu</label><textarea id="question" maxlength="1500" required placeholder="Müşterinin sorusunu buraya yazın"></textarea></div>
+        <div class="notice"><strong>Gizlilik ve ücret:</strong> Girilen metin Claude API'sine gönderilir. Müşteri adı, telefon, adres veya sipariş numarası eklemeyin. API kullanımı ücret doğurabilir. Oluşan metni göndermeden önce kontrol edin.</div>
+        <div class="actions"><button id="submit" type="submit">Yanıt taslağı oluştur</button><span id="status" class="status" role="status" aria-live="polite"></span></div>
+      </form>
+      <section id="answer" class="answer" hidden aria-live="polite"><h2>Yanıt taslağı</h2><div id="answer-text" class="answer-text"></div><div class="actions" style="margin-top:10px"><button id="copy" class="secondary" type="button">Yanıtı kopyala</button></div></section>
+    </section>
+    <p class="footer">Taslaklar otomatik gönderilmez ve sunucuda saklanmaz. Yerel kullanım prototipidir.</p>
+  </main>
+  <script>
+    const form=document.querySelector('#draft-form');
+    const submitButton=document.querySelector('#submit');
+    const statusText=document.querySelector('#status');
+    const answerSection=document.querySelector('#answer');
+    const answerText=document.querySelector('#answer-text');
+    const copyButton=document.querySelector('#copy');
+    form.addEventListener('submit',async function(event){
+      event.preventDefault();
+      submitButton.disabled=true;
+      statusText.textContent='Taslak hazırlanıyor…';
+      answerSection.hidden=true;
+      try{
+        const response=await fetch('/api/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:document.querySelector('#product').value,details:document.querySelector('#details').value,question:document.querySelector('#question').value,tone:document.querySelector('#tone').value})});
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.error||'İstek tamamlanamadı.');
+        answerText.textContent=data.draft;
+        answerSection.hidden=false;
+        statusText.textContent='Taslak hazır. Göndermeden önce doğrulayın.';
+      }catch(error){statusText.textContent=error.message;}
+      finally{submitButton.disabled=false;}
+    });
+    copyButton.addEventListener('click',async function(){
+      try{await navigator.clipboard.writeText(answerText.textContent);statusText.textContent='Yanıt kopyalandı.';}
+      catch(error){statusText.textContent='Kopyalanamadı; yanıtı seçip kopyalayın.';}
+    });
+  </script>
+</body>
+</html>
