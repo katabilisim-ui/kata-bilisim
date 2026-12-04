@@ -51,6 +51,12 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404, "Not found")
             return
 
+        origin = self.headers.get("Origin")
+        expected_origin = "http://127.0.0.1:%s" % os.getenv("PORT", "8000")
+        if origin and origin != expected_origin:
+            self.send_json(403, {"error": "İstek yalnızca bu yerel uygulamadan yapılabilir."})
+            return
+
         api_key = os.getenv("ANTHROPIC_API_KEY", "").strip()
         model = os.getenv("ANTHROPIC_MODEL", "").strip()
         if not api_key or not model:
